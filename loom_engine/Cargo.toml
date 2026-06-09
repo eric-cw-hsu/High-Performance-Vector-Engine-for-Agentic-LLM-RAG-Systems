@@ -1,0 +1,27 @@
+[package]
+name = "loom_engine"
+version = "0.1.0"
+edition = "2021"
+authors = ["Eric Hsu"]
+description = "High-performance HNSW vector similarity search engine with hardware SIMD constraints."
+
+[lib]
+name = "engine"
+# staticlib triggers LLVM to output a standalone static binary (.a / .lib) 
+# containing all compiled symbols, allowing zero-dependency CGO linking.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+# Light-weight thread-safe random generator for HNSW random level assignation
+rand = "0.8"
+
+# Total zero-cost abstraction wrapper to safe-guard float ordering inside heaps
+ordered-float = "3.4"
+
+[[bench]]
+name = "similarity_bench"
+harness = false # Disables the standard test harness to let Criterion govern the execution
+
+[dev-dependencies]
+# Standard micro-benchmarking library for Rust tracking microsecond variances
+criterion = "0.5"
