@@ -242,10 +242,7 @@ impl HnswEngine {
                 let dist = 1.0 - sim_scores[idx];
                 let furthest = *results.peek().unwrap();
                 if results.len() < ef || dist < furthest.dist {
-                    let scored = Scored {
-                        dist,
-                        id: ids[idx],
-                    };
+                    let scored = Scored { dist, id: ids[idx] };
                     candidates.push(Reverse(scored));
                     results.push(scored);
                     if results.len() > ef {

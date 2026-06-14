@@ -282,4 +282,70 @@ mod comprehensive_tests {
         let ann = engine.search(&q, 3);
         assert_eq!(ann[0].0, exact[0].0, "ANN top-1 must match brute-force top-1");
     }
+
+    // =========================================================================
+    // 7. ANN recall vs brute-force ground truth on a clustered corpus.
+    // =========================================================================
+    // Guards the whole construction path (especially the diversity neighbor heuristic): on
+    // well-separated clusters the approximate search must agree with exact brute force on the vast
+    // majority of the top-k. Deterministic seed → stable, non-flaky.
+    #[test]
+    fn test_ann_recall_matches_bruteforce_on_clusters() {
+        use rand::rngs::StdRng;
+        use rand::{Rng, SeedableRng};
+        use std::collections::HashSet;
+
+        const DIM: usize = 128;
+        const N_CLUSTERS: usize = 16;
+        const N: usize = 800;
+        const QUERIES: usize = 50;
+        const K: usize = 10;
+
+        let mut rng = StdRng::seed_from_u64(123);
+
+        // Well-separated clusters: each centered on a distinct coordinate axis.
+        let centers: Vec<Vec<f32>> = (0..N_CLUSTERS)
+            .map(|c| {
+                let mut v = vec![0.0f32; DIM];
+                v[c] = 1.0;
+                v
+            })
+            .collect();
+        let sample = |rng: &mut StdRng| {
+            let c = &centers[rng.gen_range(0..N_CLUSTERS)];
+            let mut v = vec![0.0f32; DIM];
+            for i in 0..DIM {
+                v[i] = c[i] + rng.gen_range(-0.02..0.02);
+            }
+            v
+        };
+
+        let mut engine = HnswEngine::new(DIM, 16, 4);
+        for _ in 0..N {
+            let v = sample(&mut rng);
+            engine.insert(&v);
+        }
+
+        let mut hits = 0usize;
+        let mut total = 0usize;
+        for _ in 0..QUERIES {
+            let q = sample(&mut rng);
+            let exact: HashSet<usize> =
+                engine.search_exact(&q, K).into_iter().map(|(id, _)| id).collect();
+            for (id, _) in engine.search(&q, K) {
+                if exact.contains(&id) {
+                    hits += 1;
+                }
+            }
+            total += exact.len();
+        }
+
+        let recall = hits as f64 / total as f64;
+        assert!(
+            recall >= 0.90,
+            "ANN recall@{} vs brute force should be >= 0.90 on separable clusters, got {:.3}",
+            K,
+            recall
+        );
+    }
 }

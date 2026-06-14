@@ -22,6 +22,10 @@ ordered-float = "3.4"
 name = "similarity_bench"
 harness = false # Disables the standard test harness to let Criterion govern the execution
 
+[[bench]]
+name = "search_bench"
+harness = false # End-to-end k-NN search: HNSW ANN vs brute-force linear scan baseline
+
 [dev-dependencies]
 # Standard micro-benchmarking library for Rust tracking microsecond variances
 criterion = "0.5"

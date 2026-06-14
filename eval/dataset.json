@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "id": "secrets-storage",
+      "question": "Where must production API keys and secrets be stored?",
+      "relevant_sources": ["Sec-Ops-Policy-2026.pdf"],
+      "reference_answer": "All production API keys and secrets must be stored in HashiCorp Vault; hardcoding them in source control is prohibited."
+    },
+    {
+      "id": "hardcode-secrets",
+      "question": "Is it acceptable to hardcode credentials directly in the source code?",
+      "relevant_sources": ["Sec-Ops-Policy-2026.pdf"],
+      "reference_answer": "No. Hardcoding secrets in source control is strictly prohibited; use HashiCorp Vault instead."
+    },
+    {
+      "id": "gateway-504",
+      "question": "How do I troubleshoot a 504 Gateway Timeout error?",
+      "relevant_sources": ["Net-Troubleshooting-Guide.txt"],
+      "reference_answer": "Verify the load balancer's connection idle timeout is configured longer than the downstream application service deadlines."
+    },
+    {
+      "id": "lb-idle-timeout",
+      "question": "What should the load balancer idle timeout be relative to downstream service deadlines?",
+      "relevant_sources": ["Net-Troubleshooting-Guide.txt"],
+      "reference_answer": "The load balancer connection idle timeout should be longer than the downstream application service deadlines."
+    },
+    {
+      "id": "neg-vacation-policy",
+      "question": "How many vacation days do new employees get each year?",
+      "relevant_sources": [],
+      "reference_answer": ""
+    },
+    {
+      "id": "neg-unrelated",
+      "question": "What is the best recipe for a chocolate cake?",
+      "relevant_sources": [],
+      "reference_answer": ""
+    }
+  ]
+}
